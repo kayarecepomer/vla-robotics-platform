@@ -3,6 +3,7 @@
 python -m bridge.windows.policy_server --policy lerobot --path outputs/train/act_pick_place/checkpoints/last/pretrained_model
 python -m bridge.windows.policy_server --policy study --path outputs/study/caip_pooled/best.pt
 python -m bridge.windows.policy_server --policy hold   # latency test, arm holds still
+python -m bridge.windows.policy_server --policy lerobot --path ... --cuda-graph --bf16   # see bench/README.md
 """
 
 from __future__ import annotations
@@ -35,9 +36,11 @@ def main() -> None:
     parser.add_argument("--path", help="Checkpoint directory (lerobot) or .pt file (study)")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--bind", default=BIND_ADDRESS)
+    parser.add_argument("--cuda-graph", action="store_true", help="Capture the forward once and replay it (lerobot)")
+    parser.add_argument("--bf16", action="store_true", help="bf16 autocast (lerobot)")
     args = parser.parse_args()
 
-    policy = load_policy(args.policy, args.path, device=args.device)
+    policy = load_policy(args.policy, args.path, device=args.device, cuda_graph=args.cuda_graph, bf16=args.bf16)
     context = zmq.Context.instance()
     socket = context.socket(zmq.REP)
     socket.bind(args.bind)

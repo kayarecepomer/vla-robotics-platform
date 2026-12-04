@@ -1,0 +1,59 @@
+{
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 5070",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "python": "3.12.13",
+    "os": "Windows-11-10.0.26200-SP0"
+  },
+  "results": [
+    {
+      "policy": "act",
+      "variant": "fp32",
+      "batch": 1,
+      "mean_ms": 13.967,
+      "p50_ms": 13.877,
+      "p99_ms": 15.238,
+      "chunks_per_s": 71.6,
+      "actions_per_s": 7160.0,
+      "peak_mem_mb": 300.8,
+      "note": ""
+    },
+    {
+      "policy": "act",
+      "variant": "tf32",
+      "batch": 1,
+      "mean_ms": 11.842,
+      "p50_ms": 11.532,
+      "p99_ms": 18.457,
+      "chunks_per_s": 84.4,
+      "actions_per_s": 8444.3,
+      "peak_mem_mb": 270.8,
+      "note": ""
+    },
+    {
+      "policy": "act",
+      "variant": "bf16",
+      "batch": 1,
+      "mean_ms": 15.31,
+      "p50_ms": 15.197,
+      "p99_ms": 25.111,
+      "chunks_per_s": 65.3,
+      "actions_per_s": 6531.8,
+      "peak_mem_mb": 262.1,
+      "note": ""
+    },
+    {
+      "policy": "act",
+      "variant": "cudagraph",
+      "batch": 1,
+      "mean_ms": 4.432,
+      "p50_ms": 4.338,
+      "p99_ms": 4.957,
+      "chunks_per_s": 225.6,
+      "actions_per_s": 22562.5,
+      "peak_mem_mb": 295.2,
+      "note": "includes input copy into static buffers"
+    }
+  ]
+}

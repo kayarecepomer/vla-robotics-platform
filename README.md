@@ -70,6 +70,19 @@ Real-robot success rates with 95% Wilson intervals, 16 placements on a fixed 4×
 
 Step-by-step commands for both machines: [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
+## Inference performance
+
+Measured on the RTX 5070 policy server ([bench/README.md](bench/README.md) has the method, profiles and raw JSON):
+
+| ACT, batch 1 | forward ms (mean / p99) | end-to-end request ms (mean / p99) |
+|---|---:|---:|
+| fp32 eager, CPU preprocessing (before) | 14.0 / 17.2 | 36.7 / 48.9 |
+| bf16 + CUDA Graph, GPU preprocessing (`--cuda-graph --bf16`) | **4.4 / 5.1** | **11.2 / 14.9** |
+
+Profiling showed ACT launches about 680 kernels per call with the GPU busy only 40% of the time, so it is launch-bound;
+replaying a captured CUDA Graph cuts forward latency 3.2x (3.5x with channels-last). Capture first needed a one-line fix in
+LeRobot's ACT, which copied a CPU tensor to the GPU on every call.
+
 ## Hardware build
 
 | | |
@@ -87,6 +100,7 @@ One leader and one follower arm (6× STS3215 each), calibrated with `lerobot-cal
 - [x] Isaac Sim 6.0 built from source; SO-101 twin scene rebuildable from code
 - [x] ZeroMQ joint-state bridge and remote policy server/client, unit-tested
 - [x] Evaluation protocol, encoder study pipeline and DAgger tooling, unit-tested with fakes
+- [x] Policy server profiled and optimized on the GPU: CUDA Graph replay + GPU preprocessing (ACT 36.7 ms to 11.2 ms end to end)
 - [ ] Cameras mounted and first dataset recorded
 - [ ] ACT and SmolVLA baselines trained and evaluated on the real arm
 - [ ] Live real-to-sim mirror recorded side by side

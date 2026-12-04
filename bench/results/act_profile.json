@@ -1,0 +1,6 @@
+{
+  "wall_ms_per_inference": 15.78,
+  "gpu_kernel_ms_per_inference": 6.3,
+  "gpu_busy_fraction": 0.399,
+  "kernels_per_inference": 680
+}

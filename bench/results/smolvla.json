@@ -1,0 +1,47 @@
+{
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 5070",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "python": "3.12.13",
+    "os": "Windows-11-10.0.26200-SP0"
+  },
+  "results": [
+    {
+      "policy": "smolvla",
+      "variant": "fp32",
+      "batch": 1,
+      "mean_ms": 234.364,
+      "p50_ms": 233.363,
+      "p99_ms": 276.431,
+      "chunks_per_s": 4.3,
+      "actions_per_s": 213.3,
+      "peak_mem_mb": 935.3,
+      "note": "10 flow-matching steps, 3 cameras"
+    },
+    {
+      "policy": "smolvla",
+      "variant": "bf16",
+      "batch": 1,
+      "mean_ms": 251.708,
+      "p50_ms": 250.039,
+      "p99_ms": 390.917,
+      "chunks_per_s": 4.0,
+      "actions_per_s": 198.6,
+      "peak_mem_mb": 934.0,
+      "note": "10 flow-matching steps, 3 cameras"
+    },
+    {
+      "policy": "smolvla",
+      "variant": "nocache",
+      "batch": 1,
+      "mean_ms": NaN,
+      "p50_ms": NaN,
+      "p99_ms": NaN,
+      "chunks_per_s": NaN,
+      "actions_per_s": NaN,
+      "peak_mem_mb": NaN,
+      "note": "failed: 'NoneType' object has no attribute 'dtype'"
+    }
+  ]
+}

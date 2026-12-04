@@ -1,0 +1,52 @@
+{
+  "config": {
+    "encoding": "jpeg",
+    "dtype": "fp32",
+    "cuda_graph": false,
+    "cpu_preprocess": false,
+    "gpu": "NVIDIA GeForce RTX 5070"
+  },
+  "payload_kb": 64.7,
+  "client_encode_ms": {
+    "mean": 2.69,
+    "p50": 2.67,
+    "p99": 3.1
+  },
+  "transport_ms": {
+    "mean": 0.3,
+    "p50": 0.29,
+    "p99": 0.47
+  },
+  "server_stages_ms": {
+    "decode": {
+      "mean": 2.76,
+      "p50": 2.76,
+      "p99": 3.14
+    },
+    "preprocess": {
+      "mean": 0.54,
+      "p50": 0.52,
+      "p99": 0.97
+    },
+    "forward": {
+      "mean": 10.79,
+      "p50": 10.16,
+      "p99": 16.73
+    },
+    "postprocess": {
+      "mean": 0.16,
+      "p50": 0.15,
+      "p99": 0.28
+    }
+  },
+  "round_trip_ms": {
+    "mean": 14.57,
+    "p50": 13.98,
+    "p99": 20.69
+  },
+  "end_to_end_ms": {
+    "mean": 17.26,
+    "p50": 16.68,
+    "p99": 23.45
+  }
+}
