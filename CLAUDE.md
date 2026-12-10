@@ -18,7 +18,7 @@ Windows/simulation half of a two-machine SO-101 dual-arm robotics research platf
 
 ## What's built so far
 
-- **Repo scaffold**: `sim/`, `bridge/mac/`, `bridge/windows/`, `scripts/`, `media/`, `resume/`.
+- **Repo scaffold**: `sim/`, `bridge/mac/`, `bridge/windows/`, `scripts/`, `media/`, `bench/`.
 - **ZeroMQ bridge** (verified end-to-end locally, not yet tested with the real Mac hardware):
   - `bridge/joint_state.py` — shared `JointState` dataclass (6 joints + timestamp), binary (`struct`) and JSON codecs.
   - `bridge/mac/publisher.py` — reads the leader arm via LeRobot's `FeetechMotorsBus`, publishes on `tcp://0.0.0.0:5555` at 60Hz. Written here, only runnable on the Mac.
@@ -38,7 +38,6 @@ Windows/simulation half of a two-machine SO-101 dual-arm robotics research platf
   - Both report 6 DOF with joint names matching the real hardware exactly: `shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper`.
   - Joint limits (radians, from the generic asset) were sanity-checked against the handover doc's per-unit calibrated servo tick ranges (§ calibration) — total range-of-motion per joint matches within ~5-15% across both arms, confirming the right asset loaded correctly. The sim asset's limits are the generic SO-101 spec, not this unit's individual calibration offsets — that per-unit tick-to-radian mapping still needs to happen in the bridge (see subscriber.py item below), not in the sim asset itself.
   - `/World/CheckCam` was added as a verification camera to screenshot the scene. Per the MCP tool's own warning, the first RTX camera created in an Isaac Sim session can't be fully removed later (`delete_object` reports success but it comes back) — it's harmless and just stays on the stage.
-- **Resume side-quest** (unrelated to the robotics work, lives in `resume/`): two NVIDIA internship resumes (`resume_nvidia_swe.tex`, `resume_nvidia_dlca.tex`) tailored from the user's base resume, swapping in the SO-101 project. Repo is confirmed **private** by the user, which is why these (with phone/email) were pushed. Don't assume this is public-facing content like the README/media.
 - **README.md** rewritten as a project showcase for a hiring-manager audience: build photos in `media/` (GPS EXIF stripped before commit), architecture diagram, status checklist, tech stack, future-work section (sim-to-real, VR teleoperation, agentic planning layer).
 
 ## Not done yet / open threads
@@ -59,6 +58,13 @@ Windows/simulation half of a two-machine SO-101 dual-arm robotics research platf
 - `vla/eval/` real-robot protocol, `vla/study/` + `vla/encoders/` frozen-encoder study (SigLIP 2 / DINOv2 / CAIP, OWLv2+SAM mask pooling), `vla/dagger.py`.
 - Tests (`pytest -q`) use fakes for robots and encoders; CI in `.github/workflows/ci.yml`.
 - Runbook: `docs/RUNBOOK.md`. Study design: `docs/ENCODER_STUDY.md`.
+
+## Added 2026-12-03: policy server latency work
+
+- `bench/` measures policy latency: `policy_latency.py` (forward pass for ACT and SmolVLA), `profile_act.py` (torch.profiler, shows ACT is launch-bound), `server_roundtrip.py` (end-to-end ZeroMQ request breakdown). Results are in `bench/results/`, write-up in `bench/README.md`.
+- `vla/policies.py` `LeRobotPolicy` can capture a CUDA Graph and run in bf16, and converts uint8 frames on the GPU. Turn these on with `--cuda-graph` and `--bf16` on `bridge/windows/policy_server.py`.
+- Measured on the RTX 5070 with ACT: forward pass 14.0 ms to 4.4 ms, end-to-end request 36.7 ms to 11.2 ms.
+- The resume drafts were removed from the repo in the same commit, so there is no `resume/` folder any more.
 
 ## Suggested next step
 
