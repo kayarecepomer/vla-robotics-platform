@@ -28,7 +28,7 @@ Windows/simulation half of a two-machine SO-101 dual-arm robotics research platf
   - Cloned `whats2000/isaacsim-mcp-server` to `C:\Users\recep\isaacsim-mcp-server` (sibling of the Isaac Sim checkout, not inside this repo — it's a dev tool, not project source).
   - `uv sync` done there, venv built, `isaacsim-mcp-server.exe` console script present.
   - Isaac Sim is currently running via that repo's `scripts\run_isaac_sim.ps1` (which passes `--ext-folder`/`--enable` to load `isaac.sim.mcp_extension`), with `ISAACSIM_ROOT=C:\Users\recep\isaacsim\_build\windows-x86_64\release`. Extension confirmed listening on `127.0.0.1:8766`.
-  - `.mcp.json` at this repo's root registers the `isaac-sim` MCP server for Claude Code (runs `isaacsim-mcp-server\scripts\run_mcp_server.ps1`). **Not committed yet** — it hardcodes an absolute machine-specific path; ask the user whether to commit it or gitignore it.
+  - `.mcp.json` at this repo's root registers the `isaac-sim` MCP server for Claude Code (runs `isaacsim-mcp-server\scripts\run_mcp_server.ps1`). Committed in `4e18c8e`. It hardcodes an absolute Windows path (`C:\Users\recep\...`), so on any other machine edit the path or ignore the server.
   - **MCP servers load at session start, so a session started before this file existed won't have the `isaac-sim` tools.** If you don't see Isaac Sim MCP tools available, tell the user to reload/restart the Claude Code window.
   - Confirmed working end-to-end 2026-09-18: `get_scene_info` pongs, and the tools can build a scene (see below).
 - **SO-101 dual-arm scene** (built 2026-09-18 via MCP tools, not a hand-written import script):
