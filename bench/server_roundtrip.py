@@ -160,6 +160,8 @@ def main() -> None:
             "dtype": args.dtype,
             "cuda_graph": args.cuda_graph,
             "cpu_preprocess": args.cpu_preprocess,
+            "warmup": args.warmup,
+            "iters": args.iters,
             "gpu": torch.cuda.get_device_name(0),
         },
         "payload_kb": round(statistics.fmean(payload_kb), 1),
