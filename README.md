@@ -112,9 +112,10 @@ One leader and one follower arm (6× STS3215 each), calibrated with `lerobot-cal
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements/dev.txt
 pytest -q
+ruff check . && ruff format --check .
 ```
 
-The bridge, calibration, evaluation statistics, policy head training loop and DAgger state machine are tested with fake robots and a fake encoder, so CI runs without hardware, a GPU or model downloads.
+The bridge, calibration, evaluation statistics, policy head training loop and DAgger state machine are tested with fake robots and a fake encoder, so CI runs without hardware, a GPU or model downloads. CI runs the same lint and format checks as above.
 
 ## Next
 
