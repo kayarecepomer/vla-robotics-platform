@@ -62,8 +62,10 @@ python -m bridge.mac.policy_client --server tcp://<windows-ip>:5556 --cameras wr
 The `hold` policy only repeats the current joint state, so the arm stays still while the client prints round-trip latency and control rate. Then serve a real checkpoint:
 
 ```powershell
-python -m bridge.windows.policy_server --policy lerobot --path outputs/train/act_so101_pick_place/checkpoints/last/pretrained_model
+python -m bridge.windows.policy_server --policy lerobot --path outputs/train/act_so101_pick_place/checkpoints/last/pretrained_model --cuda-graph --bf16
 ```
+
+`--cuda-graph --bf16` captures the forward pass once and replays it in bf16, which cut ACT's end-to-end request from 36.7 ms to 11.2 ms on the RTX 5070 (see [bench/README.md](../bench/README.md)). Drop both flags to fall back to fp32 eager if capture fails or you are comparing against the baseline.
 
 ```bash
 python -m bridge.mac.policy_client --server tcp://<windows-ip>:5556 --task "Put the toy in the bowl"
