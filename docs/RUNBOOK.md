@@ -71,6 +71,8 @@ python -m bridge.windows.policy_server --policy lerobot --path outputs/train/act
 python -m bridge.mac.policy_client --server tcp://<windows-ip>:5556 --task "Put the toy in the bowl"
 ```
 
+If the client stops with `PolicyServerError`, the server got the request but the policy failed on it; the message names the exception (a `KeyError` on `observation.images.<name>` usually means `--cameras` uses different names from the dataset), and the full traceback is in the server window. The server keeps running, so fix the client side and run again. A `TimeoutError` instead means no reply at all within 2 s: check the address, the firewall on port 5556, and that the server is still up.
+
 ## 4. Evaluate (Mac, with the server running)
 
 ```bash
