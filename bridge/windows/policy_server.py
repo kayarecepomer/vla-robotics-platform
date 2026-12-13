@@ -10,23 +10,40 @@ from __future__ import annotations
 
 import argparse
 import time
+import traceback
 
 import zmq
 
-from bridge.policy_protocol import ActionChunk, Observation
+from bridge.policy_protocol import ActionChunk, Observation, error_frames
 from vla.policies import ChunkPolicy, load_policy
 
 BIND_ADDRESS = "tcp://0.0.0.0:5556"
 
 
-def serve(policy: ChunkPolicy, socket: zmq.Socket, max_requests: int | None = None) -> None:
-    handled = 0
-    while max_requests is None or handled < max_requests:
-        observation = Observation.from_frames(socket.recv_multipart())
+def handle(policy: ChunkPolicy, frames: list[bytes]) -> list[bytes]:
+    """Answer one request. Any failure becomes an error reply, so the REP socket always replies."""
+    seq = 0
+    try:
+        observation = Observation.from_frames(frames)
+        seq = observation.seq
         start = time.perf_counter()
         actions = policy.predict_chunk(observation)
         server_ms = (time.perf_counter() - start) * 1000.0
-        socket.send_multipart(ActionChunk(actions=actions, seq=observation.seq, server_ms=server_ms).to_frames())
+        return ActionChunk(actions=actions, seq=seq, server_ms=server_ms).to_frames()
+    except Exception as error:  # a bad request or a policy bug must not take the server down
+        traceback.print_exc()
+        return error_frames(error, seq)
+
+
+def serve(policy: ChunkPolicy, socket: zmq.Socket, max_requests: int | None = None) -> None:
+    """Reply to every request, including failed ones.
+
+    Before this, an exception (an unknown camera name, a malformed request, a CUDA error) ended
+    the server, and the Mac client could only see repeated 2 s timeouts.
+    """
+    handled = 0
+    while max_requests is None or handled < max_requests:
+        socket.send_multipart(handle(policy, socket.recv_multipart()))
         handled += 1
 
 

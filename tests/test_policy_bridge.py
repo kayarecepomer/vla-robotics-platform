@@ -1,12 +1,13 @@
 import threading
 
 import numpy as np
+import pytest
 import zmq
 
 from bridge.joint_state import JOINT_NAMES
 from bridge.mac.policy_client import PolicyClient, observation_from_reading, run_episode
-from bridge.policy_protocol import ActionChunk, Observation
-from bridge.windows.policy_server import serve
+from bridge.policy_protocol import ActionChunk, Observation, PolicyServerError
+from bridge.windows.policy_server import handle, serve
 from vla.policies import HoldPolicy
 
 
@@ -65,3 +66,32 @@ def test_observation_from_reading_splits_cameras_and_joints():
     observation = observation_from_reading(FakeRobot(1).get_observation(), "task", seq=2)
     assert list(observation.images) == ["wrist"]
     np.testing.assert_allclose(observation.state, np.arange(6))
+
+
+class BrokenPolicy:
+    def predict_chunk(self, observation):
+        raise KeyError("observation.images.top")
+
+
+def test_server_replies_with_an_error_and_keeps_serving():
+    context = zmq.Context.instance()
+    server_socket = context.socket(zmq.REP)
+    port = server_socket.bind_to_random_port("tcp://127.0.0.1")
+    thread = threading.Thread(target=serve, args=(BrokenPolicy(), server_socket, 2), daemon=True)
+    thread.start()
+
+    client = PolicyClient(f"tcp://127.0.0.1:{port}", encoding="raw")
+    observation = Observation(state=np.zeros(6, dtype=np.float32), images={}, seq=3)
+    for _ in range(2):  # the second request proves the server survived the first failure
+        with pytest.raises(PolicyServerError, match=r"request 3: KeyError: 'observation.images.top'"):
+            client.request(observation)
+    thread.join(timeout=5)
+    client.close()
+    server_socket.close()
+    assert not thread.is_alive()
+
+
+def test_malformed_request_gets_an_error_reply():
+    reply = handle(HoldPolicy(), [b"junk", b"{}"])
+    with pytest.raises(PolicyServerError, match="Expected observation frames"):
+        ActionChunk.from_frames(reply)

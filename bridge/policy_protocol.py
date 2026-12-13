@@ -5,6 +5,7 @@ Windows policy server replies with an action chunk. Messages are ZeroMQ multipar
 
     request: [b"obs", header JSON, image bytes...]
     reply:   [b"act", header JSON, float32 action bytes]
+    error:   [b"err", header JSON]   (the server could not answer this request)
 
 Images are JPEG-compressed by default (about 30-60 KB per 640x480 frame), which keeps a
 two-camera request well under a millisecond of LAN transfer time.
@@ -20,6 +21,7 @@ import numpy as np
 
 OBS_TAG = b"obs"
 ACT_TAG = b"act"
+ERR_TAG = b"err"
 JPEG_QUALITY = 90
 
 
@@ -89,6 +91,15 @@ class Observation:
         )
 
 
+class PolicyServerError(RuntimeError):
+    """The policy server received the request but failed to produce an action chunk."""
+
+
+def error_frames(error: BaseException, seq: int = 0) -> list[bytes]:
+    header = {"seq": seq, "error": f"{type(error).__name__}: {error}"}
+    return [ERR_TAG, json.dumps(header).encode()]
+
+
 @dataclass
 class ActionChunk:
     """A [horizon, 6] block of joint targets in the same units the dataset was recorded in."""
@@ -104,6 +115,9 @@ class ActionChunk:
 
     @staticmethod
     def from_frames(frames: list[bytes]) -> ActionChunk:
+        if frames[0] == ERR_TAG:
+            header = json.loads(frames[1])
+            raise PolicyServerError(f"Policy server failed on request {header['seq']}: {header['error']}")
         if frames[0] != ACT_TAG:
             raise ValueError(f"Expected action frames, got tag {frames[0]!r}")
         header = json.loads(frames[1])
